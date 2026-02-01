@@ -277,7 +277,9 @@ class NewsPushSystem:
             return False
 
     def start_auto_run(self, run_time="09:00"):
-        """启动自动运行"""
+        """启动自动运行 - 每天固定时间执行"""
+        import schedule
+        
         print(f"\n{'=' * 60}")
         print("新闻推送系统 - 自动运行模式")
         print(f"{'=' * 60}")
@@ -290,10 +292,21 @@ class NewsPushSystem:
         print(f"{'=' * 60}")
         print("\n系统运行中，按 Ctrl+C 退出...\n")
 
+        # 设置定时任务
+        schedule.every().day.at(run_time).do(self.run_daily_task)
+
+        print(f"⏰ 定时任务已设置：每天 {run_time} 执行")
+        print("� 立即执行一次...\n")
+
+        # 立即执行一次
+        self.run_daily_task()
+
+        print("⏰ 立即执行完成，现在等待定时执行...\n")
+
         try:
             while True:
-                self.run_daily_task()
-                time.sleep(self.run_interval * 3600)
+                schedule.run_pending()
+                time.sleep(60)
         except KeyboardInterrupt:
             print("\n👋 系统已停止")
 
